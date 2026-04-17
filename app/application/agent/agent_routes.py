@@ -1,18 +1,24 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
+from uuid import uuid4
 
-from app.application.agent.usecases.chat import roulette_agent
+from app.application.agent.usecases.chat_usecase import ChatUsecase
 
 router = APIRouter(prefix="/agents", tags=["agents"])
+
+_chat_usecase = ChatUsecase()
 
 
 class AgentRequest(BaseModel):
     message: str
+    session_id: str | None = None
 
 class AgentResponse(BaseModel):
     message: str
+    session_id: str
 
 @router.post("/", response_model=AgentResponse)
 async def chat(request: AgentRequest):
-    result = await roulette_agent.run(request.message, deps=10)
-    return AgentResponse(message=str(result.output))
+    session_id = request.session_id or str(uuid4())
+    reply = await _chat_usecase.chat(request.message, session_id=session_id)
+    return AgentResponse(message=reply, session_id=session_id)

@@ -9,5 +9,6 @@ dependencies = [
     "pydantic>=2.13.0",
     "pydantic-ai>=1.80.0",
     "pydantic-settings>=2.13.1",
+    "pytest>=9.0.3",
     "python-dotenv>=1.2.2",
 ]

@@ -1,0 +1,45 @@
+flowchart TD
+  client["Client<br/>Frontend"]
+
+  subgraph api["API Layer"]
+    fastapi["FastAPI App"]
+    routes["Agent Router<br/>POST /agents/"]
+    requestDto["AgentRequest"]
+    responseDto["AgentResponse"]
+  end
+
+  subgraph application["Application Layer"]
+    chatUsecase["ChatUsecase"]
+  end
+
+  subgraph domain["Domain Layer"]
+    memoryRepository["MemoryRepository<br/>(interface)"]
+    history["History<br/>message_history: list[ModelMessage]"]
+  end
+
+  subgraph infra["Infrastructure Layer"]
+    marketingAgent["MarketingAgent"]
+    replyNode["Reply Node<br/>(single-node graph)"]
+    localMemory["LocalMemoryRepository<br/>(in-memory store)"]
+    settings["Settings<br/>OPENAI_API_KEY"]
+    llmAgent["PydanticAI Agent<br/>OpenAIChatModel(gpt-5.2)"]
+  end
+
+  client -->|HTTP JSON| fastapi
+  fastapi --> routes
+  routes --> requestDto
+  routes --> chatUsecase
+  chatUsecase --> marketingAgent
+  marketingAgent --> responseDto
+  responseDto --> client
+
+  marketingAgent -->|depends on| memoryRepository
+  localMemory -.implements.-> memoryRepository
+  marketingAgent -->|load/save session| localMemory
+  localMemory --> history
+  marketingAgent -->|uses| history
+
+  marketingAgent -->|loads key| settings
+  marketingAgent --> replyNode
+  replyNode -->|run with message and message history| llmAgent
+  llmAgent -->|returns all messages| history

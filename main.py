@@ -5,6 +5,24 @@ from app.infra.config.env import settings
 
 app = FastAPI()
 
+
+def _configure_logfire() -> None:
+    """Configure Logfire if the package is available."""
+    try:
+        import logfire
+    except ImportError:
+        return
+
+    try:
+        logfire.configure()
+        logfire.instrument_fastapi(app)
+    except Exception:
+        # Never block API startup because of observability setup.
+        return
+
+
+_configure_logfire()
+
 @app.get("/")
 def read_root():
     print(settings.model_dump_json())
