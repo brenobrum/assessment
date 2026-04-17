@@ -15,3 +15,6 @@ class ChatUsecase:
 
     async def chat(self, message: str, session_id: str) -> tuple[str, list[str]]:
         return await self._marketing_agent.run(message, session_id=session_id)
+
+    async def add_to_rag(self, content: str, content_type: str = "text") -> int:
+        return await self._rag_repository.add_content(content=content, content_type=content_type)

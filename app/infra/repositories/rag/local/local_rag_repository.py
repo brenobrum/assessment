@@ -20,6 +20,15 @@ class LocalRagRepository(RagRepository):
     def __init__(self, knowledge_base: dict[str, list[str]] | None = None) -> None:
         self._knowledge_base = knowledge_base or DEFAULT_RAG_KB
 
+    async def add_content(self, content: str, content_type: str = "text") -> int:
+        key = "custom"
+        self._knowledge_base.setdefault(key, [])
+        normalized = " ".join(content.split())
+        if normalized:
+            self._knowledge_base[key].append(normalized)
+            return 1
+        return 0
+
     async def retrieve_context(self, query: str) -> list[str]:
         lowered_query = query.lower()
         snippets: list[str] = []

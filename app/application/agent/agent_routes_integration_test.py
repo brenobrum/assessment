@@ -26,6 +26,11 @@ class _FakeLlm:
 
 
 class _FakeRagRepository(RagRepository):
+    async def add_content(self, content: str, content_type: str = "text") -> int:
+        if content_type == "text":
+            return 2
+        return 1
+
     async def retrieve_context(self, query: str) -> list[str]:
         return [f"ctx:{query}:1", f"ctx:{query}:2"]
 
@@ -96,3 +101,24 @@ def test_post_agents_generates_session_id_when_missing():
     assert isinstance(body["session_id"], str)
     assert body["session_id"]
     UUID(body["session_id"])
+
+
+def test_post_agents_rag_ingest_returns_chunks_added():
+    fake_rag = _FakeRagRepository()
+    original_rag_usecase = agent_routes._chat_usecase._rag_repository
+    original_rag_agent = agent_routes._chat_usecase._marketing_agent._rag_repository
+    agent_routes._chat_usecase._rag_repository = fake_rag
+    agent_routes._chat_usecase._marketing_agent._rag_repository = fake_rag
+    client = TestClient(app)
+
+    try:
+        response = client.post(
+            "/agents/rag",
+            json={"content": "new campaign guidance", "content_type": "text"},
+        )
+    finally:
+        agent_routes._chat_usecase._rag_repository = original_rag_usecase
+        agent_routes._chat_usecase._marketing_agent._rag_repository = original_rag_agent
+
+    assert response.status_code == 200
+    assert response.json() == {"chunks_added": 2}

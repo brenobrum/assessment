@@ -32,6 +32,9 @@ class _FakeRagRepository(RagRepository):
     def __init__(self):
         self.queries = []
 
+    async def add_content(self, content: str, content_type: str = "text") -> int:
+        return 0
+
     async def retrieve_context(self, query: str) -> list[str]:
         self.queries.append(query)
         if "hello" in query:

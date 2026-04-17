@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     qdrant_api_key: str | None = None
     qdrant_collection_name: str = "marketing_rag"
     rag_top_k: int = 3
+    rag_score_threshold: float = 0.45
 
     model_config = {
         "env_file": ".env",

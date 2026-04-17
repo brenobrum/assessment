@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import base64
 import hashlib
+from io import BytesIO
 from typing import Iterable
 
 from openai import AsyncOpenAI
+from pypdf import PdfReader
 from qdrant_client import AsyncQdrantClient
 from qdrant_client import models as qdrant_models
 
@@ -19,6 +22,7 @@ class QdrantRagRepository(RagRepository):
         collection_name: str | None = None,
         embedding_model: str | None = None,
         top_k: int | None = None,
+        score_threshold: float | None = None,
         chunk_size: int = 400,
         chunk_overlap: int = 80,
         seed_documents: list[str] | None = None,
@@ -32,6 +36,9 @@ class QdrantRagRepository(RagRepository):
         self._collection_name = collection_name or settings.qdrant_collection_name
         self._embedding_model = embedding_model or settings.openai_embedding_model
         self._top_k = top_k or settings.rag_top_k
+        self._score_threshold = (
+            settings.rag_score_threshold if score_threshold is None else score_threshold
+        )
         self._chunk_size = chunk_size
         self._chunk_overlap = chunk_overlap
         self._seed_documents = seed_documents or []
@@ -45,6 +52,7 @@ class QdrantRagRepository(RagRepository):
             collection_name=self._collection_name,
             query=query_vector,
             limit=self._top_k,
+            score_threshold=self._score_threshold,
             with_payload=True,
         )
         snippets: list[str] = []
@@ -55,6 +63,17 @@ class QdrantRagRepository(RagRepository):
                 snippets.append(text)
         return snippets
 
+    async def add_content(self, content: str, content_type: str = "text") -> int:
+        await self._ensure_seeded()
+        extracted = self._extract_content_text(content, content_type)
+        chunks = self._chunk_text(extracted)
+        if not chunks:
+            return 0
+        vectors = await self._embed_texts(chunks)
+        await self._ensure_collection(vector_size=len(vectors[0]))
+        await self._upsert_chunks(chunks, vectors)
+        return len(chunks)
+
     async def _ensure_seeded(self) -> None:
         if self._seeded:
             return
@@ -64,6 +83,10 @@ class QdrantRagRepository(RagRepository):
             return
         vectors = await self._embed_texts(chunks)
         await self._ensure_collection(vector_size=len(vectors[0]))
+        await self._upsert_chunks(chunks, vectors)
+        self._seeded = True
+
+    async def _upsert_chunks(self, chunks: list[str], vectors: list[list[float]]) -> None:
         points = [
             qdrant_models.PointStruct(
                 id=self._stable_chunk_id(chunk),
@@ -73,7 +96,6 @@ class QdrantRagRepository(RagRepository):
             for chunk, vector in zip(chunks, vectors, strict=True)
         ]
         await self._qdrant.upsert(collection_name=self._collection_name, points=points)
-        self._seeded = True
 
     async def _ensure_collection(self, vector_size: int) -> None:
         exists = await self._qdrant.collection_exists(self._collection_name)
@@ -108,6 +130,23 @@ class QdrantRagRepository(RagRepository):
                 if chunk:
                     chunks.append(chunk)
         return chunks
+
+    def _extract_content_text(self, content: str, content_type: str) -> str:
+        if content_type == "text":
+            return content
+        if content_type == "pdf_base64":
+            return self._extract_pdf_text(content)
+        raise ValueError("content_type must be 'text' or 'pdf_base64'")
+
+    def _extract_pdf_text(self, base64_payload: str) -> str:
+        raw = base64.b64decode(base64_payload)
+        reader = PdfReader(BytesIO(raw))
+        pages: list[str] = []
+        for page in reader.pages:
+            page_text = page.extract_text() or ""
+            if page_text:
+                pages.append(page_text)
+        return "\n".join(pages)
 
     def _chunk_text(self, text: str) -> list[str]:
         normalized = " ".join(text.split())
