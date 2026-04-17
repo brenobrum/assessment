@@ -16,9 +16,10 @@ class AgentRequest(BaseModel):
 class AgentResponse(BaseModel):
     message: str
     session_id: str
+    rag_results: list[str]
 
 @router.post("/", response_model=AgentResponse)
 async def chat(request: AgentRequest):
     session_id = request.session_id or str(uuid4())
-    reply = await _chat_usecase.chat(request.message, session_id=session_id)
-    return AgentResponse(message=reply, session_id=session_id)
+    reply, rag_results = await _chat_usecase.chat(request.message, session_id=session_id)
+    return AgentResponse(message=reply, session_id=session_id, rag_results=rag_results)

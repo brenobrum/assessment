@@ -1,0 +1,25 @@
+flowchart TD
+  caller["ChatUsecase"]
+  repoMemory["MemoryRepository"]
+  repoRag["RagRepository"]
+
+  subgraph graph["MarketingAgent Graph (pydantic_graph)"]
+    start["Start"]
+    rag["Rag Node"]
+    reply["Reply Node"]
+    endNode["End"]
+  end
+
+  llm["PydanticAI Agent"]
+  history["History.message_history"]
+
+  caller -->|run(message, session_id)| start
+  start -->|get_memory(session_id)| repoMemory
+  repoMemory -->|load history| history
+  start --> rag
+  rag -->|retrieve_context(message)| repoRag
+  rag --> reply
+  reply -->|llm.run(prompt, message_history)| llm
+  llm -->|result.all_messages()| history
+  reply --> endNode
+  endNode -->|save_memory(session_id, history)| repoMemory
