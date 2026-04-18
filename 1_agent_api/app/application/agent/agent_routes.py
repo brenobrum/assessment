@@ -28,6 +28,7 @@ class RagIngestRequest(BaseModel):
 class RagIngestResponse(BaseModel):
     chunks_added: int
 
+@router.post("/", response_model=AgentResponse)
 @router.post("/query", response_model=AgentResponse)
 async def chat(request: AgentRequest):
     session_id = request.session_id or str(uuid4())

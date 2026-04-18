@@ -1,3 +1,37 @@
+## Desafio - 2
+
+O trecho abaixo implementa uma busca por similaridade em um sistema RAG. Revise criticamente e liste **todos os problemas** que você identificar — bugs, riscos de produção, má prática, performance, segurança ou design.
+
+```python
+import openai
+import numpy as np
+
+client = openai.OpenAI(api_key="sk-prod-xxxxxxxxxxxxxxxxxxx")
+
+def get_embedding(text):
+    response = client.embeddings.create(
+        model="text-embedding-ada-002",
+        input=text
+    )
+    return response.data[0].embedding
+
+def cosine_similarity(a, b):
+    return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+
+def search(query, documents):
+    query_emb = get_embedding(query)
+    results = []
+    for doc in documents:
+        doc_emb = get_embedding(doc["content"])
+        score = cosine_similarity(query_emb, doc_emb)
+        results.append({"doc": doc, "score": score})
+    results.sort(key=lambda x: x["score"], reverse=True)
+    return results[:3]
+```
+
+Após listar os problemas, reescreva o trecho corrigindo os pontos críticos.
+
+---
 
 # Problemas encontrados
 Os seguinte codigo será julgado como um código em produção, e não apenas um code snippet.

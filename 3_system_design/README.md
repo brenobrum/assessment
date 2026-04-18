@@ -1,5 +1,5 @@
 
-## Contexto
+## Desafio - 3
 Você foi contratado para construir um **assistente de suporte ao cliente** baseado em LLM para uma empresa de e-commerce. O assistente deve:
 
 - Responder perguntas sobre pedidos, produtos e políticas da loja.
