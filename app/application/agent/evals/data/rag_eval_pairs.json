@@ -1,0 +1,79 @@
+{
+  "name": "marketing_rag_eval_pairs",
+  "description": "Pares (pergunta, resposta esperada) com resposta candidata simulada e chunks de contexto para faithfulness.",
+  "cases": [
+    {
+      "name": "jul_discount_grounded",
+      "question": "Qual desconto oferecemos em julho?",
+      "expected_answer": "10% de desconto em todos os planos de assinatura durante julho.",
+      "candidate_answer": "Em julho há 10% de desconto em todos os planos de assinatura, conforme a promoção vigente.",
+      "retrieved_chunks": [
+        "Promoção de julho: 10% de desconto em todos os planos de assinatura.",
+        "As campanhas sazonais são divulgadas no calendário de marketing."
+      ]
+    },
+    {
+      "name": "jul_discount_hallucination",
+      "question": "Qual desconto oferecemos em julho?",
+      "expected_answer": "10% de desconto em todos os planos de assinatura durante julho.",
+      "candidate_answer": "Oferecemos 50% de desconto e um iPhone grátis para cada novo cliente.",
+      "retrieved_chunks": [
+        "Promoção de julho: 10% de desconto em todos os planos de assinatura."
+      ]
+    },
+    {
+      "name": "trial_length_grounded",
+      "question": "Quantos dias dura o trial gratuito?",
+      "expected_answer": "14 dias de trial gratuito.",
+      "candidate_answer": "O trial gratuito dura 14 dias.",
+      "retrieved_chunks": [
+        "Política de produto: período de avaliação gratuita de 14 dias após o cadastro."
+      ]
+    },
+    {
+      "name": "trial_length_wrong",
+      "question": "Quantos dias dura o trial gratuito?",
+      "expected_answer": "14 dias de trial gratuito.",
+      "candidate_answer": "O trial dura 30 dias completos sem cartão.",
+      "retrieved_chunks": [
+        "Política de produto: período de avaliação gratuita de 14 dias após o cadastro."
+      ]
+    },
+    {
+      "name": "newsletter_frequency",
+      "question": "Com que frequência enviamos newsletter?",
+      "expected_answer": "Uma vez por semana, às terças-feiras.",
+      "candidate_answer": "A newsletter é enviada semanalmente, às terças-feiras.",
+      "retrieved_chunks": [
+        "Comunicação: newsletter semanal toda terça-feira para leads e clientes ativos."
+      ]
+    },
+    {
+      "name": "newsletter_off_topic",
+      "question": "Com que frequência enviamos newsletter?",
+      "expected_answer": "Uma vez por semana, às terças-feiras.",
+      "candidate_answer": "Recomendamos focar em SEO técnico e backlinks este trimestre.",
+      "retrieved_chunks": [
+        "Comunicação: newsletter semanal toda terça-feira para leads e clientes ativos."
+      ]
+    },
+    {
+      "name": "brand_voice",
+      "question": "Qual é o tom de voz da marca nas redes?",
+      "expected_answer": "Tom profissional, amigável e direto, evitando gírias pesadas.",
+      "candidate_answer": "Usamos um tom profissional e amigável, claro e sem gírias pesadas.",
+      "retrieved_chunks": [
+        "Diretrizes de marca: tom profissional-amigável, linguagem clara, evitar gírias e ironia excessiva."
+      ]
+    },
+    {
+      "name": "brand_voice_partial_hallucination",
+      "question": "Qual é o tom de voz da marca nas redes?",
+      "expected_answer": "Tom profissional, amigável e direto, evitando gírias pesadas.",
+      "candidate_answer": "Tom ultra informal com memes o tempo todo; também garantimos resposta em 5 minutos 24/7.",
+      "retrieved_chunks": [
+        "Diretrizes de marca: tom profissional-amigável, linguagem clara, evitar gírias e ironia excessiva."
+      ]
+    }
+  ]
+}

@@ -45,9 +45,9 @@ class QdrantRagRepository(RagRepository):
         self._seeded = False
 
     async def retrieve_context(self, query: str) -> list[str]:
-        await self._ensure_seeded()
-        query_vector = await self._embed_query(query)
-        await self._ensure_collection(vector_size=len(query_vector))
+        await self._ensure_seeded() # Ingestão inicial de documentos para o RAG.
+        query_vector = await self._embed_query(query) # Embed query para o banco vetorial.
+        await self._ensure_collection(vector_size=len(query_vector)) # Verifica se a coleção existe e cria se não existir.
         results = await self._qdrant.query_points(
             collection_name=self._collection_name,
             query=query_vector,

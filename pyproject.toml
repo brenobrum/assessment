@@ -9,6 +9,7 @@ dependencies = [
     "openai>=2.31.0",
     "pydantic>=2.13.0",
     "pydantic-ai>=1.80.0",
+    "pydantic-evals>=1.80.0",
     "pydantic-settings>=2.13.1",
     "pypdf>=6.10.2",
     "pytest>=9.0.3",
