@@ -17,3 +17,7 @@ Cada pasta contém um `README.md` com o enunciado do desafio e a respectiva solu
 A raiz do projeto contém um `Makefile` para rodar os serviços.
 
 Tudo o que for necessário executar tem um comando `make`, incluindo as dependências definidas em `docker-compose`, para facilitar a execução.
+
+As variáveis de ambiente da API já estão descritas em `1_agent_api/env.tmpl` e `1_agent_api/env.example`.
+
+Para rodar localmente, basta preencher `OPENAI_API_KEY` em `1_agent_api/.env`. Se esse arquivo ainda não existir, o `make local` cria automaticamente um `.env` a partir de `1_agent_api/env.tmpl`.
