@@ -78,7 +78,7 @@ Aqui, como o objetivo era manter a solução enxuta e funcional, preferi a opç�
 
 ## Como executar a API
 
-Partindo da raiz do repositório `mkt-be`:
+Partindo da raiz do repositório `assessment`:
 
 ```bash
 cd 1_agent_api
@@ -86,7 +86,7 @@ uv sync
 uv run fastapi dev main.py
 ```
 
-Outros comandos úteis, como subir o Qdrant, rodar migrações e executar a avaliação, estão no `Makefile` da raiz do `mkt-be`.
+Outros comandos úteis, como subir o Qdrant, rodar migrações e executar a avaliação, estão no `Makefile` da raiz do `assessment`.
 
 ## Avaliação RAG (`pydantic_evals`)
 
@@ -101,7 +101,7 @@ Os casos de avaliação, com pergunta, resposta esperada, resposta candidata e *
 
 ### Como executar as avaliações
 
-Na raiz do `mkt-be`:
+Na raiz do `assessment`:
 
 ```bash
 make eval
@@ -122,7 +122,7 @@ uv run python -m app.application.agent.evals.run_rag_eval --stub
 uv run python -m app.application.agent.evals.run_rag_eval --pairs caminho/para/casos.json
 ```
 
-Se aparecer um aviso dizendo que `VIRTUAL_ENV` aponta para outro projeto, como o `.venv` do `mkt-fe`, ative o ambiente do próprio `mkt-be`/`1_agent_api` ou execute os comandos sem outro *venv* ativo no shell, para que o `uv` use o ambiente correto.
+Se aparecer um aviso dizendo que `VIRTUAL_ENV` aponta para outro projeto, como o `.venv` do `mkt-fe`, ative o ambiente do próprio `assessment`/`1_agent_api` ou execute os comandos sem outro *venv* ativo no shell, para que o `uv` use o ambiente correto.
 
 Para rodar os testes dos avaliadores, nos quais o juiz pode ser substituído:
 
@@ -148,7 +148,7 @@ As respostas candidatas e os *chunks* vêm do JSON. Durante a avaliação, a *ta
 
 ### Relatório de métricas (execução local)
 
-Os números abaixo vieram de uma execução local em abril de 2026, usando `make eval` na raiz do `mkt-be` ou `uv run python -m app.application.agent.evals.run_rag_eval` dentro de `1_agent_api`, com juiz em `gpt-4o-mini`. Como há um juiz LLM no processo, pequenas variações entre execuções são esperadas.
+Os números abaixo vieram de uma execução local em abril de 2026, usando `make eval` na raiz do `assessment` ou `uv run python -m app.application.agent.evals.run_rag_eval` dentro de `1_agent_api`, com juiz em `gpt-4o-mini`. Como há um juiz LLM no processo, pequenas variações entre execuções são esperadas.
 
 | Caso | Faithfulness | Answer relevance |
 |------|-------------:|-----------------:|

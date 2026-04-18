@@ -1,7 +1,7 @@
 COMPOSE_FILE := 1_agent_api/docker-compose.yml
 DOCKER_COMPOSE := docker compose -f $(COMPOSE_FILE)
 # Must match container_name in docker-compose.yml; fixed names collide across compose projects.
-QDRANT_CONTAINER := mkt-be-qdrant
+QDRANT_CONTAINER := assessment-qdrant
 
 eval:
 	cd 1_agent_api && uv run python -m app.application.agent.evals.run_rag_eval

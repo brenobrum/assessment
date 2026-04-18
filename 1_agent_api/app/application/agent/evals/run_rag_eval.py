@@ -1,6 +1,6 @@
 """Run pydantic_evals on the JSON pair set (pergunta, resposta esperada, candidata, chunks).
 
-Usage (from repo `mkt-be/`):
+Usage (from repo `assessment/`):
 
     # Juiz LLM (requer OPENAI_API_KEY no ambiente ou em `.env`)
     uv run python -m app.application.agent.evals.run_rag_eval

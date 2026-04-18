@@ -26,7 +26,7 @@ _configure_logfire()
 @app.get("/")
 def read_root():
     print(settings.model_dump_json())
-    return {"message": "Hello from mkt-be!"}
+    return {"message": "Hello from assessment!"}
 
 app.include_router(agent_router)
 
